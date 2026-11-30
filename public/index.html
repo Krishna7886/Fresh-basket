@@ -1,0 +1,363 @@
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Basket — Nature’s Freshness, Delivered with Love.</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#home" class="brand-wrap">
+        <div class="brand-crest">FB</div>
+        <div>
+          <div class="brand-title">Fresh Basket</div>
+          <div class="brand-sub">Nature’s Freshness, Delivered with Love.</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#shop">Shop Fruits</a>
+        <a href="#planner">Basket Planner</a>
+        <a href="#compare">Compare</a>
+        <a href="#track">Track Order</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#account">Account</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-gold btn-sm" id="openCartBtn" type="button">
+          Basket <span class="badge-count" id="cartBadge">0</span>
+        </button>
+        <button class="mobile-toggle" id="mobileMenuBtn" type="button" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <svg class="leaf-float" style="top:18px;right:8%;width:120px" viewBox="0 0 100 100" fill="none">
+      <path d="M85 15C45 15 15 45 15 85C55 85 85 55 85 15Z" fill="#d4af37"/>
+    </svg>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-pill">✨ Handpicked Daily • Live Sheet-Synced Pricing</div>
+        <h1>Orchard-Fresh Luxury, <span>Delivered to Your Door</span></h1>
+        <p>
+          Nature’s Freshness, Delivered with Love. Explore farm-fresh seasonal fruits,
+          exotic harvests, and custom wellness baskets with transparent pricing and express delivery.
+        </p>
+        <div class="hero-cta">
+          <a href="#shop" class="btn btn-gold">Shop Now</a>
+          <a href="#planner" class="btn btn-outline-light">Build Your Basket</a>
+          <a id="heroWhatsappLink" href="https://wa.me/919014629637" target="_blank" rel="noopener" class="btn btn-outline-light">
+            WhatsApp Us
+          </a>
+        </div>
+        <div class="hero-meta-strip">
+          <div class="hero-meta-item"><strong>Free Delivery</strong><br />Within 1.5 km</div>
+          <div class="hero-meta-item"><strong>Shop Pickup</strong><br />₹0 Delivery Fee</div>
+          <div class="hero-meta-item"><strong>COD • UPI • Card</strong><br />Verified Checkout</div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img
+          class="hero-photo"
+          src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=80"
+          alt="Fresh Basket seasonal luxury fruits assortment"
+        />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+          <div>
+            <strong style="color:var(--gold-200)">Live Catalogue Status</strong>
+            <div id="syncStatusText" style="font-size:0.84rem;color:rgba(255,255,255,0.8)">
+              Checking live fruit prices...
+            </div>
+          </div>
+          <a href="https://maps.app.goo.gl/a3QGvxSjk5BivC828" target="_blank" rel="noopener" class="btn btn-gold btn-sm">
+            Shop Map ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Highlights (Best Sellers / Seasonal / Offers) -->
+  <section class="section section-alt" id="highlights">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Curated Harvest Highlights</h2>
+          <p class="section-sub">Automatically updated from our live Fruit Price Sheet.</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="cat-pill active" data-highlight="featured" type="button">Best Sellers</button>
+          <button class="cat-pill" data-highlight="seasonal" type="button">Seasonal</button>
+          <button class="cat-pill" data-highlight="offers" type="button">Offers</button>
+          <button class="cat-pill" data-highlight="new" type="button">New Arrivals</button>
+        </div>
+      </div>
+      <div id="highlightsGrid" class="product-grid"></div>
+    </div>
+  </section>
+
+  <!-- Main Fruit Shop / Catalogue -->
+  <section class="section" id="shop">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Fresh Basket Catalogue</h2>
+          <p class="section-sub" id="catalogueUpdatedSub">Prices &amp; availability synced from Google Sheets.</p>
+        </div>
+      </div>
+
+      <div id="catalogueNotice" class="notice-bar" style="display:none"></div>
+
+      <div class="catalogue-toolbar">
+        <div style="flex:2;min-width:220px">
+          <input class="input" id="searchInput" type="search" placeholder="Search apples, mangoes, berries, kiwi..." />
+        </div>
+        <div style="flex:1;min-width:170px">
+          <select id="sortSelect">
+            <option value="featured">Sort: Featured</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="discount">Biggest Discount</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="category-pills" id="categoryPills"></div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- Build Your Fruit Basket / Wellness Planner -->
+  <section class="section section-alt" id="planner">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Build Your Fruit Basket</h2>
+          <p class="section-sub">Plan a daily or weekly fresh fruit basket within your budget using live prices.</p>
+        </div>
+      </div>
+      <div class="glass-panel grid-2">
+        <div>
+          <label style="display:block;margin-bottom:0.75rem">
+            <strong>Plan Duration</strong>
+            <select id="plannerPeriod" style="margin-top:0.35rem">
+              <option value="daily">Daily Fresh Basket</option>
+              <option value="weekly">Weekly Family Basket</option>
+            </select>
+          </label>
+          <label style="display:block;margin-bottom:0.75rem">
+            <strong>Target Budget (₹)</strong>
+            <input class="input" id="plannerBudget" type="number" min="100" step="50" value="500" style="margin-top:0.35rem" />
+          </label>
+          <label style="display:block;margin-bottom:1rem">
+            <strong>Preference</strong>
+            <select id="plannerPreference" style="margin-top:0.35rem">
+              <option value="balanced">Balanced Variety</option>
+              <option value="citrus">Vitamin C &amp; Citrus Rich</option>
+              <option value="high_fibre">Fibre-Rich Selection</option>
+              <option value="value">Maximum Value</option>
+            </select>
+          </label>
+          <button class="btn btn-emerald" id="generatePlanBtn" type="button">Generate Basket Suggestion</button>
+          <p style="font-size:0.78rem;color:var(--muted);margin-top:0.85rem">
+            General wellness information only — not medical advice. Nutritional estimates vary by fruit variety, ripeness, and serving size.
+          </p>
+        </div>
+        <div id="plannerResult">
+          <p style="color:var(--muted)">Choose your budget and click “Generate Basket Suggestion” to build a live-priced basket.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fruit Comparison -->
+  <section class="section" id="compare">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Compare Fruits Side-by-Side</h2>
+          <p class="section-sub">Compare price, unit, stock availability, and general nutrition per 100 g.</p>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <div class="grid-3" style="margin-bottom:1.25rem">
+          <select id="compareSelect1"></select>
+          <select id="compareSelect2"></select>
+          <select id="compareSelect3"></select>
+        </div>
+        <div class="table-wrap" id="compareTableWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Delivery Info & Why Choose Us -->
+  <section class="section section-alt">
+    <div class="container grid-2">
+      <div class="glass-panel">
+        <h3>Transparent Delivery Charges</h3>
+        <p style="color:var(--muted);margin:0.6rem 0 1rem">
+          Calculated securely on our server using actual driving distance from our shop:
+        </p>
+        <ul style="padding-left:1.2rem;display:grid;gap:0.45rem;font-size:0.93rem">
+          <li><strong>0 – 1.5 km:</strong> ₹0 (Free Delivery)</li>
+          <li><strong>Beyond 1.5 km:</strong> ₹10 per additional started kilometre (e.g., 1.6 km = ₹10, 2.5 km = ₹10, 3.0 km = ₹20, 5.0 km = ₹40)</li>
+          <li><strong>Shop Pickup:</strong> Always ₹0 delivery fee</li>
+        </ul>
+        <div style="margin-top:1rem">
+          <a href="https://maps.app.goo.gl/a3QGvxSjk5BivC828" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+            View Shop Location on Google Maps
+          </a>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <h3>Why Choose Fresh Basket</h3>
+        <ul style="padding-left:1.2rem;display:grid;gap:0.55rem;margin-top:0.75rem;font-size:0.93rem">
+          <li><strong>Handpicked Quality:</strong> Selected daily for natural sweetness, aroma, and freshness.</li>
+          <li><strong>Live Honest Pricing:</strong> Real-time catalogue prices synced straight from our shop register.</li>
+          <li><strong>Flexible Fulfilment:</strong> Home delivery or quick self-pickup at our counter.</li>
+          <li><strong>Instant Support:</strong> Direct order assistance on WhatsApp (+91 90146 29637).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Order Tracking -->
+  <section class="section" id="track">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Track Your Order</h2>
+          <p class="section-sub">Enter your Order ID and phone number to view live order progress.</p>
+        </div>
+      </div>
+      <div class="glass-panel">
+        <form id="trackOrderForm" class="grid-3" style="align-items:end">
+          <label>
+            Order ID
+            <input class="input" id="trackOrderId" placeholder="e.g. FB-20261128-0001" required />
+          </label>
+          <label>
+            Phone Number
+            <input class="input" id="trackPhone" placeholder="10-digit mobile number" required />
+          </label>
+          <button class="btn btn-emerald" type="submit">Track Status</button>
+        </form>
+        <div id="trackResult" style="margin-top:1.25rem"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Verified Customer Reviews -->
+  <section class="section section-alt" id="reviews">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Customer Reviews</h2>
+          <p class="section-sub">Real reviews submitted by verified Fresh Basket customers.</p>
+        </div>
+      </div>
+      <div id="reviewsGrid" class="grid-3"></div>
+    </div>
+  </section>
+
+  <!-- Customer Account -->
+  <section class="section" id="account">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Customer Account</h2>
+          <p class="section-sub">Optional sign-in for order history, saved addresses, wishlist, and 1-click reorder. Guest checkout is also available.</p>
+        </div>
+      </div>
+      <div id="accountContainer" class="glass-panel"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Fresh Basket</h4>
+          <p>Nature’s Freshness, Delivered with Love.</p>
+          <p style="margin-top:0.6rem;font-size:0.88rem">WhatsApp: +91 9014629637</p>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="#shop">Fruit Catalogue</a>
+          <a href="#planner">Basket Planner</a>
+          <a href="#compare">Fruit Comparison</a>
+          <a href="#track">Track Order</a>
+          <a href="/admin">Admin Dashboard</a>
+        </div>
+        <div>
+          <h4>Visit &amp; Contact</h4>
+          <a href="https://maps.app.goo.gl/a3QGvxSjk5BivC828" target="_blank" rel="noopener">Google Maps Location</a>
+          <a href="https://wa.me/919014629637" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© Fresh Basket. Prices in INR (₹).</span>
+        <span>Nutrition info is general reference only and not medical advice.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop">
+    <aside class="cart-drawer" aria-label="Shopping Basket">
+      <div class="drawer-header">
+        <h3>Your Fresh Basket</h3>
+        <button class="close-x" id="closeCartBtn" type="button">✕</button>
+      </div>
+      <div class="drawer-body" id="cartItemsContainer"></div>
+      <div class="drawer-footer">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem">
+          <span>Item Subtotal</span>
+          <strong id="cartSubtotal">₹0.00</strong>
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0.85rem">
+          Delivery fee &amp; coupon discounts are verified on the server at checkout.
+        </p>
+        <button class="btn btn-gold" id="proceedCheckoutBtn" style="width:100%" type="button">
+          Proceed to Checkout
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Product Details & Nutrition Modal -->
+  <div class="modal-backdrop" id="productModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="pmTitle">Fruit Details</h3>
+        <button class="close-x" id="closeProductModal" type="button">✕</button>
+      </div>
+      <div id="pmBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout & Confirmation Modal -->
+  <div class="modal-backdrop" id="checkoutModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="checkoutTitle">Secure Checkout</h3>
+        <button class="close-x" id="closeCheckoutModal" type="button">✕</button>
+      </div>
+      <div id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/nutrition-ref.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

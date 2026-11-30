@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresh Basket — Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="/" class="brand-wrap">
+        <div class="brand-crest">FB</div>
+        <div>
+          <div class="brand-title">Fresh Basket Admin</div>
+          <div class="brand-sub">Orders, Google Sheets &amp; Store Control</div>
+        </div>
+      </a>
+      <div class="nav-actions" id="adminHeaderActions" style="display:none">
+        <button class="btn btn-outline-light btn-sm" id="muteSoundBtn" type="button">🔔 Sound: ON</button>
+        <button class="btn btn-gold btn-sm" id="syncNowBtn" type="button">Sync Fruit Sheet Now</button>
+        <button class="btn btn-outline-light btn-sm" id="adminLogoutBtn" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <!-- Login View -->
+      <div id="adminLoginView" class="glass-panel" style="max-width:440px;margin:2rem auto">
+        <h2 style="margin-bottom:0.8rem">Administrator Sign In</h2>
+        <form id="adminLoginForm" style="display:grid;gap:0.85rem">
+          <input class="input" id="admEmail" type="email" placeholder="Admin Email" required />
+          <input class="input" id="admPassword" type="password" placeholder="Password" required />
+          <div id="admLoginError"></div>
+          <button class="btn btn-emerald" type="submit">Sign In to Dashboard</button>
+        </form>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="adminDashboardView" style="display:none">
+        <div id="liveAlertBanner" class="notice-bar" style="display:none"></div>
+
+        <!-- KPI Summary -->
+        <div class="grid-4" style="margin-bottom:1.5rem">
+          <div class="glass-panel">
+            <div style="font-size:0.82rem;color:var(--muted)">Total Orders</div>
+            <h2 id="kpiTotalOrders">0</h2>
+          </div>
+          <div class="glass-panel">
+            <div style="font-size:0.82rem;color:var(--muted)">Pending Orders</div>
+            <h2 id="kpiPendingOrders">0</h2>
+          </div>
+          <div class="glass-panel">
+            <div style="font-size:0.82rem;color:var(--muted)">Total Revenue</div>
+            <h2 id="kpiRevenue">₹0.00</h2>
+          </div>
+          <div class="glass-panel">
+            <div style="font-size:0.82rem;color:var(--muted)">Unread Alerts</div>
+            <h2 id="kpiUnreadAlerts">0</h2>
+          </div>
+        </div>
+
+        <!-- Dual Google Sheets Status & Inspection -->
+        <div class="grid-2" style="margin-bottom:1.75rem">
+          <div class="glass-panel">
+            <h3>1. Fruit Price Spreadsheet (Read-Only Source)</h3>
+            <p style="font-size:0.8rem;color:var(--muted);word-break:break-all">ID: 1mcmu2PG5XhqX2mB-cuh_9qbCRIJWUNk-bZvE7nhtVVY</p>
+            <div id="fruitSheetStatusBox" style="margin:0.75rem 0"></div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn btn-emerald btn-sm" id="inspectFruitBtn" type="button">Inspect Tabs &amp; Headers</button>
+            </div>
+            <div id="fruitInspectArea" style="margin-top:0.85rem"></div>
+          </div>
+
+          <div class="glass-panel">
+            <h3>2. Customer Order Register Spreadsheet</h3>
+            <p style="font-size:0.8rem;color:var(--muted);word-break:break-all">ID: 1osFM_R1ygWZZkthD86hK4g3vGMpkinpN3KxxJEkxymc</p>
+            <div id="orderSheetStatusBox" style="margin:0.75rem 0"></div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn btn-emerald btn-sm" id="inspectOrderBtn" type="button">Inspect Tabs &amp; Headers</button>
+              <button class="btn btn-gold btn-sm" id="retryOrdersBtn" type="button">Retry Pending Order Syncs</button>
+            </div>
+            <div id="orderInspectArea" style="margin-top:0.85rem"></div>
+          </div>
+        </div>
+
+        <!-- Orders Management -->
+        <div class="glass-panel" style="margin-bottom:1.75rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem">
+            <h3>Customer Orders</h3>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <button class="btn btn-outline btn-sm" id="exportCsvBtn" type="button">Export Orders CSV</button>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:1rem">
+            <input class="input" id="filterSearch" placeholder="Search Order ID, Name, Phone..." />
+            <select id="filterStatus">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Preparing">Preparing</option>
+              <option value="Ready for Pickup">Ready for Pickup</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <input class="input" id="filterDate" type="date" />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Method</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Sheet Sync</th>
+                  <th>Order Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Settings & Notifications -->
+        <div class="grid-2">
+          <div class="glass-panel">
+            <h3>Shop Coordinates, Pickup &amp; Alerts Settings</h3>
+            <form id="adminSettingsForm" style="display:grid;gap:0.7rem;margin-top:0.75rem">
+              <div class="grid-2">
+                <label>Verified Shop Latitude <input class="input" id="setShopLat" type="number" step="0.000001" /></label>
+                <label>Verified Shop Longitude <input class="input" id="setShopLng" type="number" step="0.000001" /></label>
+              </div>
+              <label>Shop Address <input class="input" id="setShopAddress" /></label>
+              <label>Pickup Instructions <input class="input" id="setPickupInstr" /></label>
+              <label>Admin Alert Email <input class="input" id="setAlertEmail" type="email" /></label>
+              <button class="btn btn-emerald btn-sm" type="submit">Save Store Settings</button>
+              <div id="settingsSavedMsg"></div>
+            </form>
+          </div>
+
+          <div class="glass-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+              <h3>Recent Notifications &amp; Sync Logs</h3>
+              <button class="btn btn-outline btn-sm" id="markReadBtn" type="button">Mark All Read</button>
+            </div>
+            <div id="notificationsList" style="max-height:300px;overflow-y:auto;display:grid;gap:0.5rem"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
